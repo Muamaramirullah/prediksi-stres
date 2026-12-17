@@ -1,0 +1,39 @@
+{
+  "target": "Stress_Level",
+  "selection_method": "Mutual Information",
+  "selected_features": [
+    "num__Screen_Time",
+    "num__Family_Support",
+    "num__Assignment_Load",
+    "num__Anxiety_Level",
+    "num__Exam_Frequency",
+    "num__Social_Media_Use",
+    "num__Sleep_Hours",
+    "cat__University_Type_Private University",
+    "cat__Gender_Female",
+    "cat__University_Type_National University"
+  ],
+  "input_features": [
+    "Age",
+    "Gender",
+    "Study_Hours",
+    "Class_Attendance",
+    "Tuition",
+    "Exam_Frequency",
+    "Assignment_Load",
+    "Sleep_Hours",
+    "Physical_Exercise",
+    "Social_Media_Use",
+    "Screen_Time",
+    "Family_Income_Level",
+    "Peer_Pressure",
+    "Family_Support",
+    "Anxiety_Level",
+    "University_Type"
+  ],
+  "classes": [
+    "High",
+    "Low",
+    "Medium"
+  ]
+}
