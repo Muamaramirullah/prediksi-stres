@@ -1,0 +1,8 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+cek_model.py
+models/cek_model.py
+models/stress_level_model_backup.joblib
+requirements-dev.txt

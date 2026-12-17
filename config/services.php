@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'ml_api' => [
+        'url' => rtrim((string) env('ML_API_URL', ''), '/'),
+        'token' => env('ML_API_SERVICE_TOKEN'),
+    ],
+
 ];

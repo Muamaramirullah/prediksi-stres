@@ -1,12 +1,11 @@
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 import joblib
 import json
 import pandas as pd
 import os
-import traceback
 
 app = FastAPI(
     title="API Prediksi Tingkat Stres Mahasiswa",
@@ -61,9 +60,27 @@ def load_model():
         print("GAGAL MEMUAT MODEL:", model_error)
 
 
-@app.on_event("startup")
-def startup_event():
-    load_model()
+def verify_service_token(
+    x_service_token: Optional[str] = None,
+    authorization: Optional[str] = None,
+) -> None:
+    expected = os.getenv("ML_API_SERVICE_TOKEN", "").strip()
+    if not expected:
+        return
+
+    bearer = ""
+    if authorization and authorization.lower().startswith("bearer "):
+        bearer = authorization[7:].strip()
+
+    token = (x_service_token or "").strip() or bearer
+    if token != expected:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing service authentication token",
+        )
+
+
+load_model()
 
 
 # =====================================
@@ -105,13 +122,27 @@ def health():
 # =====================================
 
 @app.get("/model-info")
-def model_info():
+def model_info(
+    x_service_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+):
+    verify_service_token(x_service_token, authorization)
+
+    if model is None:
+        load_model()
 
     if model is None:
         raise HTTPException(
             status_code=503,
             detail=f"Model belum tersedia: {model_error}"
         )
+
+    raw_feature_names = getattr(model, "feature_names_in_", None)
+    feature_names_in = (
+        raw_feature_names.tolist()
+        if raw_feature_names is not None and hasattr(raw_feature_names, "tolist")
+        else raw_feature_names
+    )
 
     return {
         "status": "success",
@@ -124,9 +155,7 @@ def model_info():
         "n_features_in": getattr(
             model, "n_features_in_", None
         ),
-        "feature_names_in": getattr(
-            model, "feature_names_in_", None
-        )
+        "feature_names_in": feature_names_in,
     }
 
 
@@ -135,7 +164,15 @@ def model_info():
 # =====================================
 
 @app.post("/predict")
-def predict(data: PredictionInput):
+def predict(
+    data: PredictionInput,
+    x_service_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+):
+    verify_service_token(x_service_token, authorization)
+
+    if model is None:
+        load_model()
 
     if model is None:
         raise HTTPException(

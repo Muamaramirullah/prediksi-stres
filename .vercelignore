@@ -1,0 +1,11 @@
+/vendor
+/node_modules
+/.venv
+/prediksi-stres-api
+/database/database.sqlite
+/storage/*.key
+/storage/logs/*
+/tests
+.env
+.env.*
+!.env.example
